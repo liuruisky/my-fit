@@ -227,6 +227,10 @@ class _TrendsPageState extends State<TrendsPage> {
             return SideTitleWidget(
               meta: meta,
               space: 6,
+              fitInside: SideTitleFitInsideData.fromTitleMeta(
+                meta,
+                distanceFromEdge: 2,
+              ),
               child: Text(
                 formatAxisNumber(value, decimals: _axisDecimals),
                 maxLines: 1,
@@ -241,7 +245,7 @@ class _TrendsPageState extends State<TrendsPage> {
       bottomTitles: AxisTitles(
         sideTitles: SideTitles(
           showTitles: true,
-          reservedSize: 32,
+          reservedSize: 36,
           interval: points.length <= 1 ? 1 : (points.length - 1).toDouble(),
           getTitlesWidget: (value, meta) {
             final index = value.round();
@@ -253,7 +257,11 @@ class _TrendsPageState extends State<TrendsPage> {
             }
             return SideTitleWidget(
               meta: meta,
-              space: 8,
+              space: 10,
+              fitInside: SideTitleFitInsideData.fromTitleMeta(
+                meta,
+                distanceFromEdge: 2,
+              ),
               child: Text(
                 formatShortDate(points[index].at),
                 maxLines: 1,
