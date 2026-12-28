@@ -109,6 +109,22 @@ class SourceChip extends StatelessWidget {
   }
 }
 
+class CalorieTrailing extends StatelessWidget {
+  const CalorieTrailing({super.key, required this.kcal, this.source});
+
+  final num? kcal;
+  final CalorieSource? source;
+
+  @override
+  Widget build(BuildContext context) {
+    final amount = kcalLabel(kcal);
+    if (source == null) {
+      return Text(amount);
+    }
+    return Text('${source!.label} $amount');
+  }
+}
+
 class DateSwitcher extends StatelessWidget {
   const DateSwitcher({
     super.key,

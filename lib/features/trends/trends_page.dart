@@ -100,17 +100,17 @@ class _TrendsPageState extends State<TrendsPage> {
                     children: [
                       BigStat(
                         label: '最近',
-                        value: formatNumber(values.last),
+                        value: _formatStat(values.last),
                         unit: _unit,
                       ),
                       BigStat(
                         label: '最低',
-                        value: formatNumber(values.reduce((a, b) => a < b ? a : b)),
+                        value: _formatStat(values.reduce((a, b) => a < b ? a : b)),
                         unit: _unit,
                       ),
                       BigStat(
                         label: '最高',
-                        value: formatNumber(values.reduce((a, b) => a > b ? a : b)),
+                        value: _formatStat(values.reduce((a, b) => a > b ? a : b)),
                         unit: _unit,
                       ),
                     ],
@@ -128,6 +128,16 @@ class _TrendsPageState extends State<TrendsPage> {
     TrendMetric.measurement => 'cm',
     TrendMetric.intake => '千卡',
   };
+
+  int? get _axisDecimals => switch (_metric) {
+    TrendMetric.weight || TrendMetric.measurement => 1,
+    TrendMetric.intake => 0,
+  };
+
+  String _formatStat(double value) {
+    if (_metric == TrendMetric.intake) return formatKcal(value);
+    return value.toStringAsFixed(1);
+  }
 
   Future<List<({DateTime at, double value})>> _load(AppState state) async {
     final now = DateTime.now();
@@ -155,35 +165,13 @@ class _TrendsPageState extends State<TrendsPage> {
   }
 
   LineChartData _lineData(List<({DateTime at, double value})> points) {
+    final values = points.map((e) => e.value).toList();
+    final scale = _scale(values, includeZero: false);
     return LineChartData(
+      minY: scale.min,
+      maxY: scale.max,
       gridData: const FlGridData(show: false),
-      titlesData: FlTitlesData(
-        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        leftTitles: const AxisTitles(
-          sideTitles: SideTitles(showTitles: true, reservedSize: 42),
-        ),
-        bottomTitles: AxisTitles(
-          sideTitles: SideTitles(
-            showTitles: true,
-            reservedSize: 28,
-            interval: points.length <= 1 ? 1 : (points.length - 1).toDouble(),
-            getTitlesWidget: (value, meta) {
-              final index = value.round();
-              if (index < 0 || index >= points.length) {
-                return const SizedBox.shrink();
-              }
-              if (index != 0 && index != points.length - 1) {
-                return const SizedBox.shrink();
-              }
-              return Text(
-                formatShortDate(points[index].at),
-                style: const TextStyle(fontSize: 11),
-              );
-            },
-          ),
-        ),
-      ),
+      titlesData: _titles(points, scale),
       borderData: FlBorderData(show: false),
       lineBarsData: [
         LineChartBarData(
@@ -200,34 +188,13 @@ class _TrendsPageState extends State<TrendsPage> {
   }
 
   BarChartData _barData(List<({DateTime at, double value})> points) {
+    final values = points.map((e) => e.value).toList();
+    final scale = _scale(values, includeZero: true);
     return BarChartData(
+      minY: scale.min,
+      maxY: scale.max,
       gridData: const FlGridData(show: false),
-      titlesData: FlTitlesData(
-        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-        leftTitles: const AxisTitles(
-          sideTitles: SideTitles(showTitles: true, reservedSize: 42),
-        ),
-        bottomTitles: AxisTitles(
-          sideTitles: SideTitles(
-            showTitles: true,
-            reservedSize: 28,
-            getTitlesWidget: (value, meta) {
-              final index = value.round();
-              if (index < 0 || index >= points.length) {
-                return const SizedBox.shrink();
-              }
-              if (index != 0 && index != points.length - 1) {
-                return const SizedBox.shrink();
-              }
-              return Text(
-                formatShortDate(points[index].at),
-                style: const TextStyle(fontSize: 11),
-              );
-            },
-          ),
-        ),
-      ),
+      titlesData: _titles(points, scale),
       borderData: FlBorderData(show: false),
       barGroups: [
         for (var i = 0; i < points.length; i++)
@@ -239,5 +206,93 @@ class _TrendsPageState extends State<TrendsPage> {
           ),
       ],
     );
+  }
+
+  FlTitlesData _titles(
+    List<({DateTime at, double value})> points,
+    ({double min, double max, double interval}) scale,
+  ) {
+    return FlTitlesData(
+      topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+      leftTitles: AxisTitles(
+        sideTitles: SideTitles(
+          showTitles: true,
+          reservedSize: 52,
+          interval: scale.interval,
+          getTitlesWidget: (value, meta) {
+            if (value < scale.min - 0.0001 || value > scale.max + 0.0001) {
+              return const SizedBox.shrink();
+            }
+            return SideTitleWidget(
+              meta: meta,
+              space: 6,
+              child: Text(
+                formatAxisNumber(value, decimals: _axisDecimals),
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.visible,
+                style: const TextStyle(fontSize: 11, height: 1),
+              ),
+            );
+          },
+        ),
+      ),
+      bottomTitles: AxisTitles(
+        sideTitles: SideTitles(
+          showTitles: true,
+          reservedSize: 32,
+          interval: points.length <= 1 ? 1 : (points.length - 1).toDouble(),
+          getTitlesWidget: (value, meta) {
+            final index = value.round();
+            if (index < 0 || index >= points.length) {
+              return const SizedBox.shrink();
+            }
+            if (index != 0 && index != points.length - 1) {
+              return const SizedBox.shrink();
+            }
+            return SideTitleWidget(
+              meta: meta,
+              space: 8,
+              child: Text(
+                formatShortDate(points[index].at),
+                maxLines: 1,
+                softWrap: false,
+                style: const TextStyle(fontSize: 11, height: 1),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  ({double min, double max, double interval}) _scale(
+    List<double> values, {
+    required bool includeZero,
+  }) {
+    final dataMin = values.reduce((a, b) => a < b ? a : b);
+    final dataMax = values.reduce((a, b) => a > b ? a : b);
+    final interval = _interval(dataMin, dataMax, includeZero: includeZero);
+    var min = includeZero ? 0.0 : dataMin - interval;
+    var max = dataMax + interval;
+    min = (min / interval).floor() * interval;
+    max = (max / interval).ceil() * interval;
+    if (max <= min) max = min + interval;
+    return (min: min, max: max, interval: interval);
+  }
+
+  double _interval(double min, double max, {required bool includeZero}) {
+    if (_metric == TrendMetric.intake) {
+      final span = (includeZero ? max : (max - min)).abs();
+      if (span <= 50) return 10;
+      if (span <= 120) return 20;
+      if (span <= 300) return 50;
+      return 100;
+    }
+    final span = (max - min).abs();
+    if (span <= 1) return 0.1;
+    if (span <= 4) return 0.5;
+    return 1;
   }
 }

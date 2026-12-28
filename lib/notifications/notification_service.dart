@@ -218,6 +218,6 @@ String defaultReminderTitle(ReminderType type, {MealType? mealType}) {
     ReminderType.workout => '该锻炼了',
     ReminderType.meal => '该记${mealType?.defaultLabel ?? '餐'}了',
     ReminderType.weigh => '该称重了',
-    ReminderType.custom => 'myfit 提醒',
+    ReminderType.custom => '自定义提醒',
   };
 }

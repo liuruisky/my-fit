@@ -115,13 +115,13 @@ class _DietHomePageState extends State<DietHomePage> {
                                     '${item.nameSnapshot}  ${formatNumber(item.amount)} ${item.unit}',
                                   ),
                                 ),
-                                Text(formatKcal(item.kcal)),
+                                Text(kcalLabel(item.kcal)),
                               ],
                             ),
                           ),
                         Align(
                           alignment: Alignment.centerRight,
-                          child: Text('小计 ${formatKcal(meal.totalKcal)}'),
+                          child: Text('小计 ${kcalLabel(meal.totalKcal)}'),
                         ),
                       ],
                     ],
@@ -301,7 +301,7 @@ class _MealEditorPageState extends State<MealEditorPage> {
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(formatKcal(_items[i].kcal)),
+                        Text(kcalLabel(_items[i].kcal)),
                         IconButton(
                           onPressed: () => setState(() => _items.removeAt(i)),
                           icon: const Icon(Icons.close),
@@ -761,7 +761,7 @@ class _DietCalendarPageState extends State<DietCalendarPage> {
                 ListTile(
                   title: Text(state.currentSettings.mealLabel(meal.mealType)),
                   subtitle: Text(meal.summary),
-                  trailing: Text(formatKcal(meal.totalKcal)),
+                  trailing: Text(kcalLabel(meal.totalKcal)),
                   onTap: () => openMealEditor(
                     context,
                     day: _day,
@@ -830,7 +830,7 @@ class _FoodSearchPageState extends State<FoodSearchPage> {
               subtitle: Text(
                 '${formatDayTitle(hit.date)}  ${state.currentSettings.mealLabel(hit.mealType)}',
               ),
-              trailing: Text(formatKcal(hit.item.kcal)),
+              trailing: Text(kcalLabel(hit.item.kcal)),
               onTap: () => openMealEditor(
                 context,
                 day: hit.date,

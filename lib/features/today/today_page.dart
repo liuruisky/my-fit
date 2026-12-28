@@ -116,7 +116,7 @@ class _TodayPageState extends State<TodayPage> {
                         subtitle: Text(meal.summary),
                         trailing: meal.items.isEmpty
                             ? const Text('＋', style: TextStyle(fontSize: 22))
-                            : Text(formatKcal(meal.totalKcal)),
+                            : CalorieTrailing(kcal: meal.totalKcal),
                         onTap: () => openMealEditor(
                           context,
                           day: _day,
@@ -140,13 +140,9 @@ class _TodayPageState extends State<TodayPage> {
                         ListTile(
                           title: Text(workout.title),
                           subtitle: Text(formatMinutes(workout.durationSec)),
-                          trailing: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              SourceChip(source: workout.calorieSource),
-                              const SizedBox(width: 8),
-                              Text(formatKcal(workout.caloriesKcal)),
-                            ],
+                          trailing: CalorieTrailing(
+                            kcal: workout.caloriesKcal,
+                            source: workout.calorieSource,
                           ),
                           onTap: () => openWorkoutDetail(context, workout.id),
                         ),

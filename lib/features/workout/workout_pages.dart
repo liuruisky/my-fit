@@ -163,7 +163,10 @@ class WorkoutHomePage extends StatelessWidget {
                           subtitle: Text(
                             '${formatDayTitle(workout.startedAt)}  ${formatMinutes(workout.durationSec)}',
                           ),
-                          trailing: Text(formatKcal(workout.caloriesKcal)),
+                          trailing: CalorieTrailing(
+                            kcal: workout.caloriesKcal,
+                            source: workout.calorieSource,
+                          ),
                           onTap: () => openWorkoutDetail(context, workout.id),
                         ),
                     ],

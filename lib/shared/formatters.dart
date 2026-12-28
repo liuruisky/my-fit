@@ -56,4 +56,12 @@ String formatNumber(num? value, {int digits = 1}) {
 
 String kcalLabel(num? value) => '${formatKcal(value)} 千卡';
 
+String formatAxisNumber(double value, {int? decimals}) {
+  if (decimals != null) return value.toStringAsFixed(decimals);
+  if (value.abs() >= 100 || value == value.roundToDouble()) {
+    return value.round().toString();
+  }
+  return value.toStringAsFixed(1);
+}
+
 final dayKeyFormat = DateFormat('yyyy-MM-dd');
